@@ -85,8 +85,11 @@ def main() -> None:
     parser.add_argument("--events", required=True, help="ToolSmith JSONL export")
     parser.add_argument("--db", default="traces.db", help="TraceForge SQLite database")
     args = parser.parse_args()
-    with TraceStore(args.db) as store:
+    store = TraceStore(args.db)
+    try:
         trace_ids = ingest_toolsmith_jsonl(store, args.events)
+    finally:
+        store.connection.close()
     print(json.dumps({"imported_trace_ids": trace_ids}, indent=2))
 
 
