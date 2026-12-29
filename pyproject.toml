@@ -10,5 +10,6 @@ dependencies = []
 dev = ["pytest>=8"]
 [project.scripts]
 traceforge = "traceforge.core:main"
+traceforge-toolsmith-import = "traceforge.integration:main"
 [tool.setuptools.packages.find]
 where = ["src"]
