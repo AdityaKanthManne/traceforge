@@ -29,3 +29,11 @@ This is a functional observability core, not a distributed production platform. 
 `traceforge.anomaly` provides robust median/MAD latency flags and labelled precision, recall and F1 metrics. Run `pytest -q tests/test_anomaly.py`. The zero-MAD fallback is deliberately sensitive and should be replaced with a calibrated noise floor for production telemetry.
 
 These functions are not yet integrated with the trace collector or dashboard. **Planned next:** group traces by task/tool, learn calibrated baselines, evaluate seeded failures without leakage, capture OpenTelemetry traces, instrument multiple services, and measure debug-time benefits in controlled experiments.
+
+## ToolSmith ML integration
+
+ToolSmith exports redacted evaluation outcomes as versioned JSONL events. TraceForge validates the event schema, groups cases by run, and imports them as parent/child spans while retaining the original event timestamp and measured evaluation duration as attributes. TraceForge ingestion timestamps are separate because the SQLite collector records when events are imported.
+
+In ToolSmith, generate an event file with `toolsmith-export-trace --dataset data/examples.json --predictions predictions.json --output toolsmith-events.jsonl`. In this repository, import it with `traceforge-toolsmith-import --events toolsmith-events.jsonl --db traces.db`, then inspect the emitted trace ID with `traceforge trace --db traces.db --trace-id TRACE_ID`.
+
+The importer persists only an allowlist of evaluation metadata; it does not store prompts or argument values. An `error` span means the evaluated model output did not match the expected call, not that a live tool was executed and failed. This integration records evaluation outcomes only and does not execute tools or replay side effects.
